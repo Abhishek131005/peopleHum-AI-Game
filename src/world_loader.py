@@ -335,27 +335,39 @@ class WorldConfig(StrictModel):
     # 5. INITIALIZE ALL GAME FLAGS
     # --------------------------------------------------
 
+    
     def initial_flags(self):
 
         flags = set()
 
+        # Door flags
         for door in self.doors.values():
             flags.add(door.flag)
 
+        # Puzzle flags and prerequisites
         for puzzle in self.puzzles.values():
+
             flags.add(puzzle.sets_flag)
             flags.update(puzzle.requires_flags)
 
+            # Multi-item puzzles need individual staging flags.
+            for item_id in puzzle.requires_items:
+                flags.add(f"{item_id}_installed")
+
+        # Hazard flags
         for hazard in self.hazards.values():
+
             flags.add(hazard.once_flag)
             flags.update(hazard.requires_flags)
 
+        # Victory prerequisites
         flags.update(self.win.requires_flags)
 
         return {
             flag: False
             for flag in sorted(flags)
         }
+
 
 
 # --------------------------------------------------
