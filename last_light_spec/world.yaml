@@ -1,0 +1,248 @@
+game:
+  id: the_last_light
+  title: The Last Light
+  version: '1.0'
+starting_state:
+  room: harbor
+  health: 10
+  coins: 8
+  inventory: []
+  status: playing
+limits:
+  inventory_capacity: 5
+  health_min: 0
+  health_max: 10
+rooms:
+  harbor:
+    name: Storm Harbor
+    description: A rain-lashed harbor. A rusted anchor post stands beside the old pier.
+    items:
+    - rope
+    - lantern
+    exits:
+      north: courtyard
+      east: shop
+    features:
+    - harbor_anchor
+  shop:
+    name: Marlo's Supply Hut
+    description: A cramped hut filled with emergency supplies. Marlo watches the storm through a salt-streaked
+      window.
+    items: []
+    exits:
+      west: harbor
+    features:
+    - marlo
+  courtyard:
+    name: Island Courtyard
+    description: A stone courtyard connecting the cottage, harbor and generator passage.
+    items:
+    - wire
+    exits:
+      south: harbor
+      north: cottage
+      west: generator
+  cottage:
+    name: Keeper's Cottage
+    description: The lighthouse keeper's abandoned cottage. A heavy door to the archive lies to the east.
+    items:
+    - brass_key
+    - bread
+    exits:
+      south: courtyard
+      east: archive
+    features:
+    - archive_door
+  archive:
+    name: Old Archive
+    description: A dusty records room containing the keeper's maintenance notes and a locked-door key.
+    items:
+    - oil_flask
+    - signal_note
+    - iron_key
+    exits:
+      west: cottage
+    features: []
+  generator:
+    name: Generator Room
+    description: A silent generator sits beneath a tangle of disconnected wiring.
+    items:
+    - gear
+    exits:
+      east: courtyard
+      north: cliff
+    features:
+    - generator
+  cliff:
+    name: Cliffside Path
+    description: A narrow path follows the cliff toward the lighthouse. The wind howls over the rocks.
+    items:
+    - spare_bulb
+    exits:
+      south: generator
+      east: lantern
+    features:
+    - cliff_edge
+    - lantern_door
+  lantern:
+    name: Lantern Chamber
+    description: The dark chamber contains the great beacon mechanism.
+    items: []
+    exits:
+      west: cliff
+    features:
+    - beacon
+doors:
+  archive_door:
+    from: cottage
+    direction: east
+    to: archive
+    key: brass_key
+    flag: brass_door_unlocked
+    use_target: archive_door
+  lantern_door:
+    from: cliff
+    direction: east
+    to: lantern
+    key: iron_key
+    flag: iron_door_unlocked
+    use_target: lantern_door
+items:
+  rope:
+    name: Rope
+    portable: true
+    initial_location:
+      room: harbor
+    sell_value: 1
+  lantern:
+    name: Hand lantern
+    portable: true
+    initial_location:
+      room: harbor
+    sell_value: 2
+  matches:
+    name: Matches
+    portable: true
+    initial_location:
+      shop_stock: true
+    buy_price: 3
+    sell_value: 1
+  medkit:
+    name: Medical kit
+    portable: true
+    initial_location:
+      shop_stock: true
+    buy_price: 5
+    sell_value: 2
+    effect:
+      health: 4
+  wire:
+    name: Copper wire
+    portable: true
+    initial_location:
+      room: courtyard
+    sell_value: 1
+  brass_key:
+    name: Brass key
+    portable: true
+    initial_location:
+      room: cottage
+    sell_value: 0
+  bread:
+    name: Bread
+    portable: true
+    initial_location:
+      room: cottage
+    sell_value: 1
+    effect:
+      health: 2
+  oil_flask:
+    name: Oil flask
+    portable: true
+    initial_location:
+      room: archive
+    sell_value: 1
+  signal_note:
+    name: Signal note
+    portable: true
+    initial_location:
+      room: archive
+    sell_value: 0
+  iron_key:
+    name: Iron key
+    portable: true
+    initial_location:
+      room: archive
+    sell_value: 0
+  gear:
+    name: Metal gear
+    portable: true
+    initial_location:
+      room: generator
+    sell_value: 1
+  spare_bulb:
+    name: Spare bulb
+    portable: true
+    initial_location:
+      room: cliff
+    sell_value: 2
+shop:
+  keeper_id: marlo
+  stock:
+  - matches
+  - medkit
+  buyback: true
+puzzles:
+  secure_rope:
+    room: harbor
+    item: rope
+    target: harbor_anchor
+    sets_flag: rope_secured
+    consume_item: false
+  repair_generator:
+    room: generator
+    requires_items:
+    - gear
+    - wire
+    sets_flag: generator_repaired
+    consume_items: true
+  install_bulb:
+    room: lantern
+    item: spare_bulb
+    target: beacon
+    requires_flags:
+    - generator_repaired
+    sets_flag: bulb_installed
+    consume_item: true
+  fuel_beacon:
+    room: lantern
+    item: oil_flask
+    target: beacon
+    requires_flags:
+    - bulb_installed
+    sets_flag: beacon_fueled
+    consume_item: true
+  light_beacon:
+    room: lantern
+    item: matches
+    target: beacon
+    requires_flags:
+    - generator_repaired
+    - bulb_installed
+    - beacon_fueled
+    sets_flag: beacon_lit
+    consume_item: true
+hazards:
+  cliffside:
+    room: cliff
+    trigger: enter
+    requires_flags:
+    - rope_secured
+    damage_if_missing: 2
+    once_flag: cliff_hazard_triggered
+win:
+  room: lantern
+  requires_flags:
+  - beacon_lit
+loss:
+  health_at_or_below: 0

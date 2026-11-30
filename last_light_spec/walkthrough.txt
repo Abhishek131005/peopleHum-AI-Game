@@ -1,0 +1,46 @@
+# walkthrough.txt — Intended winning walkthrough
+
+This route is designed to respect the five-item inventory limit. The signal note, lantern and bread are optional and are deliberately left where found. Every command should be mapped to the listed action(s).
+
+| Step | Player command | Expected result |
+|---|---|---|
+| 1 | `Look around` | Describes Storm Harbor and visible rope/lantern. |
+| 2 | `Take the rope` | Inventory: rope. |
+| 3 | `Use the rope on the harbor anchor` | Sets `rope_secured=true`; rope is retained. |
+| 4 | `Drop the rope` | Rope returns to harbor; the secured flag persists. |
+| 5 | `Go east` | Moves to Marlo's Supply Hut. |
+| 6 | `Talk to Marlo` | Informational dialogue; no state change. |
+| 7 | `Buy the matches` | Coins 8 -> 5; matches enter inventory. |
+| 8 | `Go west, then go north` | Harbor -> Courtyard. |
+| 9 | `Take the copper wire` | Inventory: matches, wire. |
+| 10 | `Go north` | Enters Keeper's Cottage. |
+| 11 | `Take the brass key` | Inventory: matches, wire, brass_key. |
+| 12 | `Use the brass key on the archive door` | Sets `brass_door_unlocked=true`; key remains held. |
+| 13 | `Go east` | Enters Old Archive. |
+| 14 | `Take the oil flask` | Inventory: matches, wire, brass_key, oil_flask. |
+| 15 | `Take the iron key` | Inventory reaches 5/5. |
+| 16 | `Drop the brass key` | Key is left in archive; inventory now has four items. Door remains unlocked. |
+| 17 | `Go west, go south, go west` | Archive -> Cottage -> Courtyard -> Generator Room. |
+| 18 | `Take the metal gear` | Inventory reaches 5/5. |
+| 19 | `Use the metal gear on the generator` | Stages gear; it remains in inventory until wire is also installed. |
+| 20 | `Use the copper wire on the generator` | Generator repaired; gear and wire are consumed. |
+| 21 | `Go north` | Enters Cliffside Path without damage because rope was secured earlier. |
+| 22 | `Take the spare bulb` | Inventory: matches, oil_flask, iron_key, spare_bulb. |
+| 23 | `Use the iron key on the lantern door` | Sets `iron_door_unlocked=true`; key remains held. |
+| 24 | `Go east` | Enters Lantern Chamber. |
+| 25 | `Use the spare bulb on the beacon` | Sets `bulb_installed=true`; bulb consumed. |
+| 26 | `Use the oil flask on the beacon` | Sets `beacon_fueled=true`; oil consumed. |
+| 27 | `Use the matches on the beacon` | Sets `beacon_lit=true`; matches consumed; status becomes `won`. |
+
+## Expected final state
+
+- `room`: `lantern`
+- `health`: 10
+- `coins`: 5
+- `inventory`: `[]`
+- `status`: `won`
+- `flags`: `rope_secured`, `brass_door_unlocked`, `generator_repaired`, `iron_door_unlocked`, `bulb_installed`, `beacon_fueled`, `beacon_lit` are true.
+- Consumed ledger: `gear`, `wire`, `spare_bulb`, `oil_flask`, `matches`.
+- All other items remain in exactly one room, inventory or shop stock location.
+
+This walkthrough is a design-level expected path. It must be run against the eventual engine as an integration test before being described as execution-verified.
