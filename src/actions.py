@@ -3,7 +3,13 @@
 
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    field_validator,
+    model_validator,
+)
 
 
 Direction = Literal["north", "south", "east", "west"]
@@ -14,27 +20,22 @@ ActionType = Literal[
     "drop",
     "use",
     "talk",
-    "buy",
-    "sell",
+    "trade",
     "look",
     "inventory",
-    "help",
 ]
+
+TradeOperation = Literal["buy", "sell"]
 
 
 class StrictModel(BaseModel):
-    """Base model that rejects unexpected fields."""
+    """Reject unexpected fields."""
 
     model_config = ConfigDict(extra="forbid")
 
 
 class GameAction(StrictModel):
-    """
-    Represents one structured player action.
-
-    Only the fields relevant to the selected action type
-    should be supplied.
-    """
+    """One structured action proposed by the player or parser."""
 
     type: ActionType
 
@@ -42,18 +43,18 @@ class GameAction(StrictModel):
     item_id: str | None = None
     target: str | None = None
     character_id: str | None = None
-    quantity: int | None = Field(default=None, ge=1)
+    topic: str | None = None
+    operation: TradeOperation | None = None
 
     @field_validator(
         "item_id",
         "target",
         "character_id",
+        "topic",
         mode="before",
     )
     @classmethod
     def normalize_identifiers(cls, value):
-        """Remove surrounding spaces and normalize identifiers."""
-
         if value is None:
             return value
 
@@ -69,19 +70,16 @@ class GameAction(StrictModel):
 
     @model_validator(mode="after")
     def validate_action_fields(self):
-        """Ensure each action has exactly the information it needs."""
 
         required_fields = {
             "move": {"direction"},
             "take": {"item_id"},
             "drop": {"item_id"},
-            "use": {"item_id", "target"},
+            "use": {"item_id"},
             "talk": {"character_id"},
-            "buy": {"item_id"},
-            "sell": {"item_id"},
+            "trade": {"operation", "item_id"},
             "look": set(),
             "inventory": set(),
-            "help": set(),
         }
 
         allowed_fields = {
@@ -89,12 +87,10 @@ class GameAction(StrictModel):
             "take": {"item_id"},
             "drop": {"item_id"},
             "use": {"item_id", "target"},
-            "talk": {"character_id"},
-            "buy": {"item_id", "quantity"},
-            "sell": {"item_id", "quantity"},
-            "look": set(),
+            "talk": {"character_id", "topic"},
+            "trade": {"operation", "item_id"},
+            "look": {"target"},
             "inventory": set(),
-            "help": set(),
         }
 
         values = {
@@ -102,11 +98,13 @@ class GameAction(StrictModel):
             "item_id": self.item_id,
             "target": self.target,
             "character_id": self.character_id,
+            "topic": self.topic,
+            "operation": self.operation,
         }
 
         provided_fields = {
-            field_name
-            for field_name, value in values.items()
+            name
+            for name, value in values.items()
             if value is not None
         }
 
@@ -128,18 +126,13 @@ class GameAction(StrictModel):
                 f"{', '.join(sorted(unexpected))}."
             )
 
-        if self.type not in {"buy", "sell"} and self.quantity is not None:
-            raise ValueError(
-                f"Action '{self.type}' does not accept a quantity."
-            )
-
-        if self.type in {"buy", "sell"} and self.quantity is None:
-            self.quantity = 1
-
         return self
 
 
 class ActionBatch(StrictModel):
-    """Represents an ordered sequence of player actions."""
+    """An ordered sequence of actions in one player turn."""
 
-    actions: list[GameAction] = Field(min_length=1, max_length=10)
+    actions: list[GameAction] = Field(
+        min_length=1,
+        max_length=10,
+    )
