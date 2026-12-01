@@ -37,10 +37,10 @@ This route is designed to respect the five-item inventory limit. The signal note
 - `room`: `lantern`
 - `health`: 10
 - `coins`: 5
-- `inventory`: `[]`
+- `inventory`: `[iron_key]` (the iron key is retained after unlocking the lantern door, as specified by the use-door rule).
 - `status`: `won`
 - `flags`: `rope_secured`, `brass_door_unlocked`, `generator_repaired`, `iron_door_unlocked`, `bulb_installed`, `beacon_fueled`, `beacon_lit` are true.
 - Consumed ledger: `gear`, `wire`, `spare_bulb`, `oil_flask`, `matches`.
 - All other items remain in exactly one room, inventory or shop stock location.
 
-This walkthrough is a design-level expected path. It must be run against the eventual engine as an integration test before being described as execution-verified.
+The deterministic engine walkthrough and the mock-mode API walkthrough are covered by `tests/test_full_game_walkthrough.py`. The mock test uses the exact player commands above; it does not measure LLM parsing quality.

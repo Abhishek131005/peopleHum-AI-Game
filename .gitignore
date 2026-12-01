@@ -26,3 +26,11 @@ Thumbs.db
 # Generated databases
 *.db
 *.sqlite3
+
+.coverage
+# Runtime data and generated evaluation output
+data/
+*.db
+*.sqlite
+*.sqlite3
+eval/results.json

@@ -9,6 +9,7 @@ from src.actions import GameAction
 from src.game_engine import GameEngine
 from src.game_models import create_game_session, validate_game_state
 from src.world_loader import load_world
+from src.parser_context import build_parser_context
 
 
 # --------------------------------------------------
@@ -959,3 +960,38 @@ def test_player_loses_when_cliff_hazard_reduces_health_to_zero(
     assert next_result.action_results[0].reason == "game_over"
 
     assert next_result.session.model_dump() == before
+
+def test_parser_context_contains_current_game_information(
+    engine,
+    session,
+):
+    context = build_parser_context(engine.world, session)
+
+    assert context["current_room"]["id"] == "harbor"
+    assert context["health"] == 10
+    assert context["coins"] == 8
+
+    visible_item_ids = [
+        item["id"]
+        for item in context["visible_items"]
+    ]
+
+    assert "rope" in visible_item_ids
+    assert "lantern" in visible_item_ids
+
+    assert context["inventory"] == []
+
+    assert "north" in context["exits"]
+    assert "east" in context["exits"]
+
+def test_trade_rejects_unknown_item_with_stable_reason(engine, session):
+    session = perform(
+        engine, session, GameAction(type="move", direction="east")
+    ).session
+    result = perform(
+        engine,
+        session,
+        GameAction(type="trade", operation="buy", item_id="unknown_item"),
+    )
+    assert result.action_results[0].success is False
+    assert result.action_results[0].reason == "invalid_arguments"

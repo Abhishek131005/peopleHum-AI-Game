@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Last Light</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div><p class="eyebrow">A TEXT ADVENTURE</p><h1>The Last Light</h1><p class="subtitle">Restore the beacon. Save the island.</p></div>
+      <button id="new-game" class="primary">New game</button>
+    </header>
+    <section class="stats" aria-label="Player status">
+      <div><span>HEALTH</span><strong id="health">-</strong></div>
+      <div><span>COINS</span><strong id="coins">-</strong></div>
+      <div><span>LOCATION</span><strong id="room">-</strong></div>
+      <div><span>STATUS</span><strong id="status">-</strong></div>
+    </section>
+    <section class="panel story-panel"><div class="panel-heading"><h2>Adventure log</h2><span id="connection">Not started</span></div><div id="story" aria-live="polite">Start a new game to begin.</div></section>
+    <section class="panel inventory-panel"><h2>Inventory</h2><div id="inventory">No items</div></section>
+    <form id="command-form" class="command panel"><label for="command">What do you do?</label><div class="command-row"><input id="command" maxlength="2000" placeholder="e.g. Look around" autocomplete="off" required><button id="send" class="primary">Send</button></div><p id="feedback" role="status"></p></form>
+    <details class="panel debug"><summary>Developer details</summary><pre id="debug">No request data yet.</pre></details>
+    <footer>Game rules are enforced by the deterministic Python engine.</footer>
+  </main>
+  <script src="/app.js" defer></script>
+</body>
+</html>

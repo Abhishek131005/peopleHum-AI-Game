@@ -615,6 +615,16 @@ class GameEngine:
                     f"You cannot use {item_id} here.",
                 )
 
+            missing_flags = [
+                flag for flag in puzzle.requires_flags
+                if not session.flags.get(flag, False)
+            ]
+            if missing_flags:
+                raise ActionRejected(
+                    "missing_prerequisite",
+                    "You must complete another puzzle step first.",
+                )
+
             if target != "generator":
                 raise ActionRejected(
                     "wrong_target",
@@ -658,12 +668,10 @@ class GameEngine:
                             "A required generator component is missing.",
                         )
 
-                # Consume all components.
-                for required_item in puzzle.requires_items:
-                    self._consume_item(
-                        session,
-                        required_item,
-                    )
+                # Consume components only when configured to do so.
+                if puzzle.consume_items:
+                    for required_item in puzzle.requires_items:
+                        self._consume_item(session, required_item)
 
                 session.flags[puzzle.sets_flag] = True
 
@@ -850,6 +858,12 @@ class GameEngine:
 
         item_id = action.item_id
         operation = action.operation
+
+        if item_id not in self.world.items:
+            raise ActionRejected(
+                "invalid_arguments",
+                f"Unknown item ID: {item_id}.",
+            )
 
         item = self.world.items[item_id]
 
