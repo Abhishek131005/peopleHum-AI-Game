@@ -35,6 +35,13 @@ def test_new_game_creates_persisted_session(api_setup):
     session = manager.get_session(data["session_id"])
     assert session.player.current_room == "harbor"
     assert data["session"]["player"]["health"] == 10
+    map_rooms = {room["id"]: room for room in data["map"]["rooms"]}
+    assert map_rooms["harbor"]["exits"]["north"]["destination"] == "courtyard"
+    assert map_rooms["cottage"]["exits"]["east"] == {
+        "destination": "archive",
+        "locked": True,
+    }
+    assert data["map"]["item_names"]["brass_key"] == "Brass key"
 
 
 def test_turn_endpoint_executes_action(api_setup):
@@ -45,6 +52,7 @@ def test_turn_endpoint_executes_action(api_setup):
     })
     assert response.status_code == 200
     assert response.json()["session"]["player"]["inventory"] == ["rope"]
+    assert response.json()["map"]["item_names"]["rope"] == "Rope"
     assert manager.get_session(session_id).player.inventory == ["rope"]
 
 

@@ -37,6 +37,32 @@ def create_app(world, session_manager, parser, narrator=None, serve_frontend=Tru
     app.state.parser = parser
     app.state.turn_service = turn_service
 
+    def world_map(session):
+        return {
+            "rooms": [
+                {
+                    "id": room_id,
+                    "name": room.name,
+                    "exits": {
+                        direction: {
+                            "destination": destination,
+                            "locked": any(
+                                door.from_room == room_id
+                                and door.direction == direction
+                                and not session.flags[door.flag]
+                                for door in world.doors.values()
+                            ),
+                        }
+                        for direction, destination in room.exits.items()
+                    },
+                }
+                for room_id, room in world.rooms.items()
+            ],
+            "item_names": {
+                item_id: item.name for item_id, item in world.items.items()
+            },
+        }
+
     @app.exception_handler(RequestValidationError)
     async def invalid_request_handler(request, exc):
         return JSONResponse(
@@ -58,6 +84,7 @@ def create_app(world, session_manager, parser, narrator=None, serve_frontend=Tru
         return {
             "session_id": session.session_id,
             "session": session.model_dump(mode="json"),
+            "map": world_map(session),
             "message": (
                 "You arrive at Storm Harbor. The lighthouse beacon has gone dark."
             ),
@@ -83,6 +110,7 @@ def create_app(world, session_manager, parser, narrator=None, serve_frontend=Tru
         return {
             "session_id": request.session_id,
             "session": updated_session.model_dump(mode="json"),
+            "map": world_map(updated_session),
             "message": result["message"],
             "needs_clarification": result["needs_clarification"],
             "action_results": result["action_results"],

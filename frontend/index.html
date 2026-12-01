@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>The Last Light</title>
   <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/map.css">
 </head>
 <body>
   <main class="shell">
@@ -17,6 +18,12 @@
       <div><span>COINS</span><strong id="coins">-</strong></div>
       <div><span>LOCATION</span><strong id="room">-</strong></div>
       <div><span>STATUS</span><strong id="status">-</strong></div>
+    </section>
+    <section class="panel map-panel" aria-labelledby="map-title">
+      <div class="panel-heading"><h2 id="map-title">Island map</h2><span id="map-location">Start a game to reveal the map</span></div>
+      <p class="map-help">Directional exits show where each path leads. The highlighted room marks your location; listed items are still on the ground.</p>
+      <div class="map-scroll"><div id="island-map" class="map-grid" role="list" aria-label="Island rooms"></div></div>
+      <div class="map-legend"><span class="legend-marker"></span> Your location <span class="legend-item">◆</span> Item on the ground</div>
     </section>
     <section class="panel story-panel"><div class="panel-heading"><h2>Adventure log</h2><span id="connection">Not started</span></div><div id="story" aria-live="polite">Start a new game to begin.</div></section>
     <section class="panel inventory-panel"><h2>Inventory</h2><div id="inventory">No items</div></section>

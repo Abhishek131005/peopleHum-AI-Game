@@ -26,6 +26,8 @@ Browser adventure log
 
 The parser cannot directly modify state. The engine validates movement, inventory, trading, puzzles, hazards, item conservation, victory and defeat. Narration receives the engine's execution results and final state.
 
+The browser includes a live 2D island map with directional exits, locked paths, ground items and a marker for the player's current room. It refreshes from the returned game state after each turn, so movement and item pickups are reflected immediately.
+
 ## Technology
 
 - Python 3.11+
