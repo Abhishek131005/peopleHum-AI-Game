@@ -34,7 +34,7 @@ The browser includes a live 2D island map with directional exits, locked paths, 
 - Decisions log: [DECISIONS.md](DECISIONS.md)
 - AI usage log: [AI_LOG.md](AI_LOG.md)
 - Backend, browser UI and deterministic evals: `src/`, `frontend/`, `eval/`, and `last_light_spec/eval/`
-- Demo video: pending
+- Demo video
 
 ## Technology
 
