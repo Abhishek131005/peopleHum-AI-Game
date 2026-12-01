@@ -28,4 +28,4 @@ Player text is untrusted. The parser can propose only the eight declared action 
 - The deterministic evaluation runner does not measure LLM natural-language accuracy.
 - LLM output quality and latency depend on the local Ollama installation and selected model.
 - The application is a local assessment project, not a hardened public deployment.
-- The sub-three-minute demo video is not yet recorded; the project owner plans to record and upload it separately.
+- The project owner uploaded the demo video to [Google Drive](https://drive.google.com/file/d/1qqdddw6s06wUrVCFag9Kg0Cvh99Utnmh/view?usp=drive_link).

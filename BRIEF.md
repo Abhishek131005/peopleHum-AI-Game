@@ -50,7 +50,7 @@ The application includes a FastAPI backend, browser UI, SQLite sessions, eight a
 | Browser UI and live island map | `frontend/`, with map metadata from `src/api.py` |
 | Automated tests | `tests/` |
 | Deterministic evaluation scenarios | `last_light_spec/eval/sample_sessions.jsonl` and `eval/run_eval.py` |
-| Demo video | Not recorded or committed yet; target path is `demo/demo.mp4` |
+| Demo video | [Watch on Google Drive](https://drive.google.com/file/d/1qqdddw6s06wUrVCFag9Kg0Cvh99Utnmh/view?usp=drive_link) |
 
 ## Scope and provenance
 
