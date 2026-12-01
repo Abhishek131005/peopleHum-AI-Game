@@ -28,6 +28,14 @@ The parser cannot directly modify state. The engine validates movement, inventor
 
 The browser includes a live 2D island map with directional exits, locked paths, ground items and a marker for the player's current room. It refreshes from the returned game state after each turn, so movement and item pickups are reflected immediately.
 
+## Assessment deliverables
+
+- Product brief: [BRIEF.md](BRIEF.md)
+- Decisions log: [DECISIONS.md](DECISIONS.md)
+- AI usage log: [AI_LOG.md](AI_LOG.md)
+- Backend, browser UI and deterministic evals: `src/`, `frontend/`, `eval/`, and `last_light_spec/eval/`
+- Demo video: pending; save the final recording as `demo/demo.mp4` and keep it under three minutes.
+
 ## Technology
 
 - Python 3.11+
